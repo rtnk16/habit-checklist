@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>生活習慣チェックリスト</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-side">
+        <button type="button" id="back-btn" class="text-btn" hidden>‹ 項目</button>
+      </div>
+      <h1 id="screen-title" class="topbar-title">今日</h1>
+      <div class="topbar-side topbar-side-end">
+        <button type="button" id="settings-btn" class="icon-btn" aria-label="設定" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></g></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" role="alert" hidden></div>
+
+    <main id="main" class="main">
+      <section id="view-today" class="view" aria-label="今日のチェック"></section>
+      <section id="view-review" class="view" aria-label="振り返り" hidden></section>
+      <section id="view-items" class="view" aria-label="項目" hidden></section>
+      <section id="view-settings" class="view" aria-label="設定" hidden></section>
+    </main>
+
+    <nav class="tabbar" aria-label="画面の切り替え">
+      <button type="button" class="tab" data-tab="today" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        <span>今日</span>
+      </button>
+      <button type="button" class="tab" data-tab="review">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 19V11M12 19V5M19 19v-5"/></svg>
+        <span>振り返り</span>
+      </button>
+      <button type="button" class="tab" data-tab="items">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+        <span>項目</span>
+      </button>
+    </nav>
+  </div>
+
+  <dialog id="item-dialog" class="sheet" aria-labelledby="item-dialog-title">
+    <form id="item-form" method="dialog" novalidate>
+      <h2 id="item-dialog-title" class="sheet-title">項目を追加</h2>
+
+      <label class="field">
+        <span class="field-label">項目名</span>
+        <input type="text" name="name" maxlength="100" autocomplete="off" required>
+      </label>
+
+      <label class="field">
+        <span class="field-label">種類</span>
+        <select name="type">
+          <option value="daily">毎日の習慣（できた／できなかった）</option>
+          <option value="weekly_count">週の回数目標</option>
+          <option value="monthly_count">月の回数目標</option>
+          <option value="mindset">意識すること（3段階）</option>
+        </select>
+      </label>
+
+      <label class="field" id="target-field">
+        <span class="field-label">目標回数</span>
+        <span class="target-input">
+          <input type="number" name="target" min="1" max="31" step="1" inputmode="numeric">
+          <span id="target-unit">回／週</span>
+        </span>
+      </label>
+
+      <label class="switch-field">
+        <input type="checkbox" name="priority">
+        <span>★ 重点項目にする</span>
+      </label>
+
+      <fieldset class="field">
+        <legend class="field-label">柱（複数選べます）</legend>
+        <div id="pillar-options" class="chips"></div>
+      </fieldset>
+
+      <p id="item-form-error" class="form-error" role="alert" hidden></p>
+
+      <div class="sheet-actions">
+        <button type="button" id="item-delete" class="btn btn-danger" hidden>削除</button>
+        <span class="spacer"></span>
+        <button type="button" id="item-cancel" class="btn">キャンセル</button>
+        <button type="submit" id="item-save" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
