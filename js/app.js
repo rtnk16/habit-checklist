@@ -91,6 +91,31 @@ function svgIcon(pathD, { stroke = true } = {}) {
   return svg;
 }
 
+/** 画面内の確認ダイアログ（このページでは confirm() が使えないため）。OK なら true。 */
+function confirmDialog(message, okLabel = "OK") {
+  const d = $("#confirm-dialog");
+  $("#confirm-message").textContent = message;
+  $("#confirm-ok").textContent = okLabel;
+  return new Promise((resolve) => {
+    const finish = (result) => {
+      $("#confirm-ok").removeEventListener("click", onOk);
+      $("#confirm-cancel").removeEventListener("click", onCancel);
+      d.removeEventListener("cancel", onCancel);
+      if (d.open) d.close();
+      resolve(result);
+    };
+    const onOk = () => finish(true);
+    const onCancel = (e) => {
+      if (e) e.preventDefault();
+      finish(false);
+    };
+    $("#confirm-ok").addEventListener("click", onOk);
+    $("#confirm-cancel").addEventListener("click", onCancel);
+    d.addEventListener("cancel", onCancel);
+    d.showModal();
+  });
+}
+
 let toastTimer = null;
 function toast(message) {
   const t = $("#toast");
@@ -748,7 +773,8 @@ async function onSubmitItem(e) {
 async function onDeleteItem() {
   const item = state.items.find((it) => it.id === state.editingId);
   if (!item) return;
-  if (!confirm(`「${item.name}」を削除しますか？\n過去の記録は残り、振り返りには表示されます。`)) return;
+  const ok = await confirmDialog(`「${item.name}」を削除しますか？\n過去の記録は残り、振り返りには表示されます。`, "削除する");
+  if (!ok) return;
   try {
     await storage.deleteItem(item.id);
     dialog().close();
@@ -846,8 +872,9 @@ async function onImportFile(e) {
     toast(err.message || "読み込めませんでした。");
     return;
   }
-  const ok = confirm(
+  const ok = await confirmDialog(
     `項目 ${data.items.length}件・記録 ${data.records.length}件を取り込みます。\nIDが同じものは上書きされます。よろしいですか？`,
+    "取り込む",
   );
   if (!ok) return;
   try {

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f5f1">
   <title>生活習慣チェックリスト</title>
+  <meta name="claude:search" content="毎日の習慣と心がけをチェックして、週ごと・月ごとに項目別の達成率を振り返るスマホ向けのチェックリストアプリ。今日の項目をタップで記録し、意識することは3段階で評価する。下部のタブで今日・振り返り・項目を切り替え、達成率は横棒で表示する。習慣トラッカー、ハビットトラッカーとも呼ばれる。">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -90,6 +91,17 @@
         <span class="spacer"></span>
         <button type="button" id="item-cancel" class="btn">キャンセル</button>
         <button type="submit" id="item-save" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="sheet" aria-labelledby="confirm-message">
+    <form id="confirm-form" method="dialog">
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="sheet-actions">
+        <span class="spacer"></span>
+        <button type="button" id="confirm-cancel" class="btn">キャンセル</button>
+        <button type="button" id="confirm-ok" class="btn btn-primary">OK</button>
       </div>
     </form>
   </dialog>

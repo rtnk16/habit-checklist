@@ -448,3 +448,6 @@ body.is-dragging { user-select: none; -webkit-user-select: none; }
   z-index: 20;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---- 確認ダイアログ ---- */
+.confirm-message { margin: 0; white-space: pre-line; font-size: 16px; }
