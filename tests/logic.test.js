@@ -7,6 +7,7 @@ import {
   buildReview,
   computeItemRate,
   countTargetFor,
+  monthTargetDays,
   daysInMonth,
   itemExistsOn,
   itemsForDate,
@@ -146,7 +147,7 @@ test("回数目標：実施回数 ÷ 目標回数、上限100％", () => {
   assert.equal(capped.percent, 100);
 });
 
-test("月の画面で週の回数目標を見るときの目標は「週の目標 × 月の日数 ÷ 7」", () => {
+test("過去の月で週の回数目標を見るときの目標は「週の目標 × 月の日数 ÷ 7」", () => {
   const it = item({ type: "weekly_count", target: 2 });
   // 12月は31日 → 2 × 31 ÷ 7 = 8.857…（小数のまま）
   const dec = monthRange("2026-12-01");
@@ -157,6 +158,34 @@ test("月の画面で週の回数目標を見るときの目標は「週の目�
   assert.equal(r.percent, Math.round((4 / ((2 * 31) / 7)) * 100)); // 45
   // 2月（28日）は 2 × 28 ÷ 7 = 8
   assert.equal(countTargetFor(it, monthRange("2026-02-10")), 8);
+});
+
+test("今月で週の回数目標を見るときの目標は「週の目標 × 月初から今日までの日数 ÷ 7」", () => {
+  const it = item({ type: "weekly_count", target: 3 });
+  const dec = monthRange("2026-12-01");
+  // 今日が 12/10 → 3 × 10 ÷ 7（小数のまま）
+  assert.equal(monthTargetDays(dec, "2026-12-10"), 10);
+  assert.equal(countTargetFor(it, dec, "2026-12-10"), (3 * 10) / 7);
+  const records = [rec("2026-12-02", 1), rec("2026-12-05", 1), rec("2026-12-09", 1)];
+  const r = computeItemRate(it, records, dec, "2026-12-10");
+  assert.equal(r.done, 3);
+  assert.equal(r.target, 30 / 7);
+  assert.equal(r.percent, 70); // 3 ÷ 4.285… = 0.7
+  // 月初当日は1日分、上限100％も効く
+  assert.equal(countTargetFor(it, dec, "2026-12-01"), 3 / 7);
+  assert.equal(computeItemRate(it, [rec("2026-12-01", 1)], dec, "2026-12-01").percent, 100);
+  // 月末が今日なら月の日数と同じ
+  assert.equal(countTargetFor(it, dec, "2026-12-31"), (3 * 31) / 7);
+});
+
+test("過去の月は今日の日付にかかわらず月の日数で換算する", () => {
+  const it = item({ type: "weekly_count", target: 2 });
+  const nov = monthRange("2026-11-01");
+  assert.equal(monthTargetDays(nov, "2026-12-10"), 30);
+  assert.equal(countTargetFor(it, nov, "2026-12-10"), (2 * 30) / 7);
+  const r = computeItemRate(it, [rec("2026-11-03", 1), rec("2026-11-20", 1)], nov, "2026-12-10");
+  assert.equal(r.target, 60 / 7);
+  assert.equal(r.percent, 23); // 2 ÷ 8.571… = 0.233…
 });
 
 test("月の回数目標は月の画面ではそのままの目標", () => {

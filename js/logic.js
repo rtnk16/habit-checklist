@@ -215,16 +215,29 @@ export function countDone(records, itemId, from, to) {
 // ---- 達成率 ----
 
 /**
+ * 月の画面で週の回数目標を換算するときの日数。
+ * 今月は月初から今日まで（今日を含む）、過去の月はその月の日数。
+ * today を省くと月の日数を返す。
+ */
+export function monthTargetDays(period, today) {
+  const full = daysInMonth(period.from);
+  if (!today || today > period.to) return full;
+  if (today < period.from) return 0;
+  return daysBetweenInclusive(period.from, today);
+}
+
+/**
  * 回数目標の、その期間での目標回数。
  * - 期間の種類と項目の種類が同じ：項目の目標回数
- * - 月の画面で週の回数目標：週の目標 × 月の日数 ÷ 7（基本設計書 4章）
+ * - 月の画面で週の回数目標：週の目標 × 日数 ÷ 7
+ *   （日数は、今月なら月初から今日まで、過去の月はその月の日数）
  * - 週の画面で月の回数目標：月の目標 × 7 ÷ 月の日数（週の始まりの日が属する月）
  * 小数のまま返す。
  */
-export function countTargetFor(item, period) {
+export function countTargetFor(item, period, today) {
   const target = Number(item.target) || 0;
   if (item.type === "weekly_count" && period.kind === "month") {
-    return (target * daysInMonth(period.from)) / 7;
+    return (target * monthTargetDays(period, today)) / 7;
   }
   if (item.type === "monthly_count" && period.kind === "week") {
     return (target * 7) / daysInMonth(period.from);
@@ -252,7 +265,7 @@ export function computeItemRate(item, records, period, today) {
 
   if (isCountType(item.type)) {
     const done = rs.filter((r) => r.value === 1).length;
-    const target = countTargetFor(item, period);
+    const target = countTargetFor(item, period, today);
     const rate = target > 0 ? Math.min(1, done / target) : done > 0 ? 1 : 0;
     return { rate, percent: toPercent(rate), days: range.count, done, target };
   }

@@ -20,6 +20,7 @@ import {
   minDate,
   maxDate,
   monthRange,
+  monthTargetDays,
   periodRange,
   recordId,
   shiftPeriod,
@@ -488,7 +489,7 @@ function reviewRow(row, period) {
     if (isCountType(item.type)) {
       const unit =
         item.type === "weekly_count" && period.kind === "month"
-          ? `（週${item.target}回 × 月の日数 ÷ 7）`
+          ? `（週${item.target}回 × ${monthTargetDays(period, todayJST())}日 ÷ 7）`
           : item.type === "monthly_count" && period.kind === "week"
             ? `（月${item.target}回を週あたりに換算）`
             : "";
